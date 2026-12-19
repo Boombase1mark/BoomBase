@@ -5,16 +5,17 @@ import { valueHoldings } from "./opening-credit";
 
 const networks = [mainnet, polygon, optimism, arbitrum, base];
 
-export async function walletSnapshot(address, chainId) {
-  const chain = networks.find(network => network.id === chainId);
-  if (!chain) throw new Error("Unsupported network");
+async function readHoldings(address, chain, rpcUrl) {
   const client = createPublicClient({
     chain,
-    transport: http(process.env["WALLET_RPC_" + chainId], { timeout: 6000, retryCount: 1 }),
+    transport: http(rpcUrl, { timeout: 4000, retryCount: 0 }),
   });
-  const blockNumber = await client.getBlockNumber();
-  const tokens = getTokenContractsForChain(chainId);
-  const nativeId = chainId === polygon.id ? "polygon-ecosystem-token" : "ethereum";
+  const [rpcChainId, blockNumber] = await Promise.all([
+    client.getChainId(), client.getBlockNumber(),
+  ]);
+  if (rpcChainId !== chain.id) throw new Error("Wallet RPC is on the wrong network");
+  const tokens = getTokenContractsForChain(chain.id);
+  const nativeId = chain.id === polygon.id ? "polygon-ecosystem-token" : "ethereum";
   async function tokenBalance(contract) {
     if (!contract) return 0;
     const token = { address: contract.toLowerCase(), abi: erc20Abi, blockNumber };
@@ -31,6 +32,32 @@ export async function walletSnapshot(address, chainId) {
     [nativeId]: Number(formatUnits(native, chain.nativeCurrency.decimals)),
     tether, "usd-coin": usdc,
   };
+  return { blockNumber, holdings };
+}
+
+export async function walletSnapshot(address, chainId) {
+  const chain = networks.find(network => network.id === chainId);
+  if (!chain) throw new Error("Unsupported network");
+
+  const endpoints = new Set([
+    process.env["WALLET_RPC_" + chainId]?.trim(),
+    chainId === mainnet.id ? "https://ethereum-rpc.publicnode.com" : undefined,
+    ...chain.rpcUrls.default.http,
+  ].filter(Boolean));
+  let snapshot;
+  for (const endpoint of endpoints) {
+    try {
+      // Read all balances at one block on the same provider.
+      snapshot = await readHoldings(address, chain, endpoint);
+      break;
+    } catch {
+      // Custom RPC URLs can contain credentials. Keep them out of logs.
+      continue;
+    }
+  }
+  if (!snapshot) throw new Error("Wallet RPC providers unavailable");
+
+  const { blockNumber, holdings } = snapshot;
   let prices = {};
   if (Object.values(holdings).some(Boolean)) {
     const res = await fetch("https://api.coingecko.com/api/v3/simple/price?ids=" +
