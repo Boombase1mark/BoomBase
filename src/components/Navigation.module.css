@@ -1,0 +1,86 @@
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 1rem clamp(1rem, 4vw, 2rem);
+  background: var(--background);
+  border-bottom: 1px solid var(--site-line);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--site-accent);
+}
+
+.nav {
+  padding: 8px max(12px, env(safe-area-inset-right))
+    calc(8px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  background: var(--background);
+  border-top: 1px solid var(--site-line);
+}
+
+.links {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  max-width: 480px;
+  margin-inline: auto;
+}
+
+.navLink {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 4px;
+  min-height: 58px;
+  padding: 6px 4px;
+  border-radius: 8px;
+  color: var(--site-muted);
+  font-size: clamp(.72rem, 2.8vw, .875rem);
+  font-weight: 600;
+  text-align: center;
+}
+
+.navLink svg {
+  width: 22px;
+  height: 22px;
+}
+
+.navLink:hover, .navLink[aria-current="page"] {
+  background: var(--site-raised);
+  color: var(--site-accent);
+}
+
+.navLink:focus-visible, .logo:focus-visible {
+  outline: 2px solid var(--site-accent);
+  outline-offset: -2px;
+}
+
+@media (max-width: 900px) {
+  .header { padding: 10px 12px; gap: 6px; }
+  .logo { font-size: clamp(1rem, 5vw, 1.4rem); gap: 6px; letter-spacing: -.035em; }
+  .logo img { width: clamp(28px, 8vw, 34px); height: auto; }
+  .nav { padding: 5px 6px calc(5px + env(safe-area-inset-bottom)); }
+  .navLink { min-height: 52px; padding: 4px 1px; font-size: clamp(.7rem, 3vw, .82rem); gap: 3px; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .header { position: static; }
+  .navLink { display: flex; justify-content: center; min-height: 44px; gap: 6px; }
+}
+
+.balance { margin-left: auto; order: 1; color: var(--site-muted); font-size: .85rem; }
+.balance strong { color: var(--site-accent); margin-left: 6px; }
+.balance button { background: none; border: none; font: inherit; color: var(--site-accent); cursor: pointer; }
+@media (max-width: 760px) {
+  .balance { flex-basis: 100%; display: flex; justify-content: space-between; padding-top: 4px; }
+}

@@ -1,0 +1,61 @@
+.loading {
+  display: grid;
+  place-items: center;
+  min-height: 100svh;
+  background: var(--background);
+}
+
+.spinner {
+  width: 42px;
+  height: 42px;
+  border: 3px solid var(--site-line);
+  border-top-color: var(--site-accent);
+  border-radius: 50%;
+  animation: spin .8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(1turn); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner { animation-duration: 2s; }
+}
+
+.shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+}
+
+.content {
+  flex: 1;
+  min-width: 0;
+}
+
+.shell[data-trading="true"] {
+  padding-bottom: calc(78px + env(safe-area-inset-bottom));
+  background: var(--site-glow);
+}
+.shell[data-trading="true"] > nav {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 10;
+}
+
+@media (max-width: 900px) {
+  .shell, .shell[data-trading="true"] {
+    padding-bottom: calc(64px + env(safe-area-inset-bottom));
+    background: var(--site-glow);
+  }
+  .shell > nav {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 10;
+  }
+  .content :is(input, select, textarea, button, a) {
+    scroll-margin-block: 76px calc(76px + env(safe-area-inset-bottom));
+  }
+}

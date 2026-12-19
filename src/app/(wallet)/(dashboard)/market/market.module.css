@@ -1,0 +1,531 @@
+/* Market Page Styles */
+.container {
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    sans-serif;
+  color: var(--foreground);
+  background: var(--background);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+}
+
+.content {
+  padding: 2rem;
+  max-width: 1200px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.pageHeader {
+  text-align: center;
+  margin-bottom: 2rem;
+  font-size: clamp(1.8rem, 4vw, 2.5rem);
+  font-weight: 700;
+  color: var(--site-accent);
+}
+
+.headerActions {
+  display: flex;
+  gap: .5rem;
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+
+.searchTools {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44px;
+  gap: .5rem;
+  width: 20rem;
+  max-width: 100%;
+}
+
+.refreshButton {
+  display: grid;
+  place-items: center;
+  align-self: center;
+  height: 44px;
+  background: var(--balance-gradient);
+  border: 1px solid var(--site-line);
+  color: var(--site-accent);
+  padding: 0;
+  border-radius: 12px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.refreshButton:hover:not(:disabled) {
+  color: var(--site-accent-hover);
+  border-color: var(--site-accent);
+}
+
+.refreshButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.wishlistButton {
+  background: rgba(198, 246, 107, 0.1);
+  border: 1px solid rgba(198, 246, 107, 0.3);
+  color: var(--site-accent);
+  padding: 0.75rem 1.5rem;
+  border-radius: 12px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.wishlistButton:hover {
+  background: rgba(198, 246, 107, 0.2);
+  border-color: rgba(198, 246, 107, 0.5);
+}
+
+.marketSection {
+  margin-bottom: 3rem;
+}
+
+.seeAll {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  min-height: 44px;
+  white-space: nowrap;
+  font-size: .9rem;
+  color: var(--site-accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.seeAll:hover { color: var(--site-accent-hover); text-decoration: underline; }
+.seeAll span { font-size: 1.2rem; }
+
+.marketHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .75rem;
+  margin-bottom: 1rem;
+}
+
+.marketHeader h2 {
+  font-size: 2rem;
+  font-weight: 700;
+  margin: 0;
+  color: var(--site-accent);
+}
+
+.filters {
+  display: flex;
+  border-bottom: 1px solid var(--site-line);
+  margin-bottom: 1rem;
+}
+
+.filters button {
+  flex: 0 1 6rem;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  padding: .75rem 0;
+  font: inherit;
+  font-weight: 600;
+  color: var(--site-muted);
+  cursor: pointer;
+}
+
+.filters button:hover, .filters button[aria-pressed="true"] {
+  color: var(--site-accent);
+}
+
+.filters button[aria-pressed="true"] {
+  border-bottom-color: currentColor;
+}
+
+.metric {
+  font-size: .9rem;
+  color: var(--site-muted);
+  margin-bottom: 1rem;
+}
+
+.loading {
+  text-align: center;
+  padding: 3rem;
+  font-size: 1.2rem;
+  color: var(--site-muted);
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px;
+  border: 1px solid var(--site-line);
+  background: var(--site-panel);
+  color: var(--site-muted);
+  border-radius: 12px;
+}
+.search svg { flex: none; stroke: currentColor; fill: none; stroke-width: 1.7; }
+.search:focus-within { border-color: var(--site-accent); }
+.search input {
+  width: 100%;
+  min-width: 0;
+  font: inherit;
+  padding: 13px 0;
+  background: transparent;
+  color: var(--foreground);
+  border: none;
+  outline: none;
+}
+.search input::placeholder { color: var(--site-muted); }
+.quotes {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.quotes th { font-size: .84rem; color: var(--site-muted); font-weight: 500; }
+.quotes th:first-child { width: 36%; text-align: left; }
+.quotes th:nth-child(2) { width: 19%; text-align: center; }
+.quotes th:last-child { width: 19%; }
+.quotes th button, .star {
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 10px 0;
+}
+.quotes th button:hover, .quotes th[aria-sort]:not([aria-sort="none"]) { color: var(--site-accent); }
+.quotes tr { border-bottom: 1px solid var(--site-line); position: relative; }
+.quotes tbody tr:hover { background: var(--site-panel); }
+.quotes td { padding: 14px 0; font-weight: 600; overflow-wrap: anywhere; }
+.quotes td:nth-child(2) { text-align: center; }
+.asset { display: flex; align-items: center; gap: 10px; text-align: left; }
+.asset img { border-radius: 50%; }
+.asset a { color: inherit; text-decoration: none; min-width: 0; }
+.asset a::after { content: ""; position: absolute; inset: 0; }
+.asset span, .quotes small { color: var(--site-muted); font-weight: 400; }
+.quotes small { display: block; margin-top: 4px; font-size: .78rem; }
+.star { position: relative; z-index: 1; font-size: 1.35rem; color: var(--site-muted); }
+.star:hover, .star[aria-pressed="true"] { color: var(--site-accent); }
+.trend { display: block; margin: auto; width: min(94%, 126px); color: #77baff; }
+.badge {
+  display: inline-block;
+  min-width: 84px;
+  background: var(--site-raised);
+  border-radius: 6px;
+  padding: 8px 4px;
+  text-align: center;
+  font-size: .9rem;
+}
+.badge[data-sign="1"] { background: #116044; color: #dcfff1; }
+.badge[data-sign="-1"] { background: #a33440; color: white; }
+.positive, .quotes .positive { color: #60e6a3; }
+.negative, .quotes .negative { color: #ff858a; }
+
+/* Modal Styles */
+.modalOverlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 1rem;
+}
+
+.modal {
+  background: var(--site-panel);
+  border: 1px solid var(--site-line);
+  border-radius: 16px;
+  max-width: 500px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.modalHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.5rem;
+  border-bottom: 1px solid var(--site-line);
+}
+
+.modalHeader h3 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin: 0;
+  color: var(--foreground);
+}
+
+.modalClose {
+  background: transparent;
+  border: none;
+  color: var(--site-muted);
+  font-size: 1.5rem;
+  cursor: pointer;
+  padding: 0.5rem;
+  border-radius: 8px;
+  transition: color 0.2s ease;
+}
+
+.modalClose:hover {
+  color: var(--foreground);
+}
+
+.modalBody {
+  padding: 1.5rem;
+}
+
+.cryptoInfo {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  padding: 1rem;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 12px;
+}
+
+.modalCryptoIcon {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+}
+
+.modalCryptoName {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--foreground);
+  margin-bottom: 0.25rem;
+}
+
+.modalCryptoPrice {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--site-accent);
+  margin-bottom: 0.25rem;
+}
+
+.modalCryptoChange {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.inputGroup {
+  margin-bottom: 1.5rem;
+}
+
+.inputGroup label {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--site-muted);
+  margin-bottom: 0.5rem;
+}
+
+.modalTextarea {
+  width: 100%;
+  padding: 0.75rem;
+  border: 1px solid var(--site-line);
+  border-radius: 8px;
+  background: var(--site-panel);
+  color: var(--foreground);
+  font-size: 0.9rem;
+  resize: vertical;
+  font-family: inherit;
+}
+
+.modalTextarea:focus {
+  outline: none;
+  border-color: var(--site-accent);
+}
+
+.modalFooter {
+  display: flex;
+  gap: 1rem;
+  padding: 1.5rem;
+  border-top: 1px solid var(--site-line);
+}
+
+.modalButtonSecondary {
+  background: transparent;
+  border: 1px solid var(--site-line);
+  color: var(--site-muted);
+  padding: 0.75rem 1.5rem;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  flex: 1;
+}
+
+.modalButtonSecondary:hover {
+  border-color: #666666;
+  color: var(--foreground);
+}
+
+.modalButtonPrimary {
+  background: var(--site-accent);
+  border: none;
+  color: var(--background);
+  padding: 0.75rem 1.5rem;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+  flex: 1;
+}
+
+.modalButtonPrimary:hover {
+  background: var(--site-accent-hover);
+}
+
+/* Wishlist Display Styles */
+.emptyWishlist {
+  text-align: center;
+  padding: 2rem;
+}
+
+.emptyWishlist p {
+  color: var(--site-muted);
+  margin-bottom: 0.5rem;
+}
+
+.wishlistItems {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.wishlistItem {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.wishlistItemLeft {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.wishlistIcon {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+}
+
+.wishlistSymbol {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--foreground);
+  margin-bottom: 0.25rem;
+}
+
+.wishlistName {
+  font-size: 0.9rem;
+  color: var(--site-muted);
+  margin-bottom: 0.25rem;
+}
+
+.wishlistNote {
+  font-size: 0.8rem;
+  color: #666666;
+  font-style: italic;
+}
+
+.wishlistItemRight {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.5rem;
+}
+
+.wishlistPrice {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--site-accent);
+}
+
+.removeWishlistButton {
+  background: #ef4444;
+  border: none;
+  color: white;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.removeWishlistButton:hover {
+  background: #dc2626;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .container { min-height: auto; }
+  .pageHeader { font-size: 1.55rem; margin-bottom: 16px; }
+  .marketSection { margin-bottom: 8px; }
+  .marketHeader { margin-bottom: 8px; gap: 8px; }
+  .marketHeader h2 { font-size: 1.3rem; }
+  .filters { margin-bottom: 6px; }
+  .headerActions { width: 100%; }
+  .searchTools { flex: 1 1 16rem; }
+  .search { gap: 6px; padding-inline: 9px; }
+  .marketHeader:has(.seeAll) h2 { font-size: clamp(1.2rem, 5.8vw, 2rem); }
+  .content {
+    padding: 1rem;
+  }
+
+  .wishlistButton {
+    padding: .6rem .75rem;
+    font-size: .875rem;
+  }
+
+  .filters { justify-content: space-between; }
+  .filters button { flex: 0 0 auto; font-size: clamp(.76rem, 3.45vw, .95rem); }
+  .quotes th { font-size: clamp(.66rem, 2.9vw, .82rem); }
+  .quotes td { font-size: clamp(.71rem, 3.35vw, .94rem); }
+  .quotes small { font-size: .65rem; }
+  .quotes th:first-child { width: 37%; }
+  .quotes th:nth-child(2) { width: 16%; }
+  .quotes th:last-child { width: 20%; }
+  .asset { gap: 4px; }
+  .asset img { width: 20px; height: 20px; }
+  .star { font-size: 1.15rem; min-width: 30px; min-height: 44px; margin-inline: -6px; }
+  .quotes td { padding-block: 9px; }
+  .asset img { flex-shrink: 0; }
+  .asset strong { overflow-wrap: anywhere; }
+  .asset small { font-size: clamp(.6rem, 2.7vw, .7rem); }
+  .badge { white-space: nowrap; }
+  .badge { min-width: 0; width: 92%; font-size: .95em; padding: 8px 0; }
+  .modal {
+    margin: 1rem;
+    max-height: 80vh;
+  }
+}
+
+@media (max-width: 420px) {
+  .asset span { display: none; }
+  .content { padding-inline: 12px; }
+}

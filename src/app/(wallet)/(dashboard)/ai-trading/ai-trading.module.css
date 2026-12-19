@@ -1,0 +1,54 @@
+.heading,.title,.card dl div,.actions { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+.heading { margin-bottom: 13px; }
+.heading h2 { color: var(--site-accent); }
+.grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; }
+.card { display: flex; flex-direction: column; gap: 12px; overflow-wrap: anywhere; }
+.title h3 { font-size: 1rem; letter-spacing: -.02em; }
+.risk,.tag { padding: 4px 9px; border-radius: 20px; font-size: .74rem; font-weight: 600; }
+.risk { color: #72e7b0; background: #72e7b015; }
+.risk[data-risk="Medium"] { color: #ffd184; background: #ffd18414; }
+.risk[data-risk="High"] { color: #ff9992; background: #ff999215; }
+.tag { color: var(--site-muted); background: var(--site-raised); }
+.card dl { margin-top: auto; display: grid; gap: 6px; border-top: 1px solid var(--site-line); padding-top: 10px; font-size: .86rem; }
+.card dt { color: var(--site-muted); }
+.card dd { font-weight: 600; }
+.card dl div:first-child dd { font-size: 1.16rem; color: var(--site-accent); }
+.note { margin-top: 10px; }
+.row { display: grid; grid-template-columns: 1.2fr 1fr 1fr 1fr 74px; align-items: center; gap: 10px; text-align: right; padding: 12px 0; }
+.row:first-child { font-size: .82rem; color: var(--site-muted); padding-top: 0; }
+.row + .row { border-top: 1px solid var(--site-line); }
+.row > :first-child { text-align: left; }
+.row small { font-weight: 400; color: var(--site-muted); margin-left: 8px; }
+.up { color: #72e7b0; }
+.down { color: #ff9992; }
+.row b,.retry { color: var(--site-accent); }
+.row:hover b { text-decoration: underline; }
+.dialog { margin: auto; padding: 22px; background: var(--site-panel); color: var(--foreground); border: 1px solid var(--site-line); border-radius: 18px; width: min(360px, 92vw); box-shadow: 0 18px 70px #0007; }
+.dialog::backdrop { background: #040904bc; }
+.dialog form { display: grid; gap: 14px; }
+.dialog h2 { font-size: 1.1rem; text-align: center; text-wrap: balance; }
+.actions button { flex: auto; }
+@media (max-width: 940px) {
+  .grid { gap: 10px; }
+  .card { padding: 14px; }
+  .card dl { font-size: .8rem; }
+}
+@media (max-width: 780px) {
+  .grid { grid-template-columns: minmax(0,1fr); }
+  .card { gap: 8px; }
+  .card dl { grid-template-columns: auto 1fr; }
+  .card dl div { display: grid; gap: 0; justify-content: start; }
+  .card dl div:last-child { text-align: right; justify-content: end; }
+  .card dl div:last-child dd { font-size: .92rem; }
+  .row { grid-template-columns: .78fr 1fr 1.2fr 1fr 9px; gap: 4px; font-size: clamp(.7rem, 3vw, .88rem); }
+  .row > * { min-width: 0; overflow-wrap: anywhere; }
+  .dialog { max-height: 90dvh; overflow: auto; }
+  .row small,.row b span { display: none; }
+  .row b { font-size: 1.2rem; }
+  .row:first-child { font-size: .7rem; }
+  .heading button { font-size: .8rem; padding: 6px 10px; min-height: 44px; }
+}
+@media (max-width: 390px) {
+  .row { grid-template-columns: .7fr 1fr 1.3fr 1fr; gap: 2px; }
+  .row > :last-child { display: none; }
+}

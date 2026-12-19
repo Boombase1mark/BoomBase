@@ -1,0 +1,4 @@
+ALTER TABLE "accounts"
+  ADD COLUMN IF NOT EXISTS "accessTokenExpiresAt" TIMESTAMP(3),
+  ADD COLUMN IF NOT EXISTS "refreshTokenExpiresAt" TIMESTAMP(3),
+  ADD COLUMN IF NOT EXISTS "scope" TEXT;

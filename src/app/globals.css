@@ -1,0 +1,38 @@
+:root {
+  color-scheme: dark;
+  --background: #101410;
+  --foreground: #f3f5ee;
+  --site-muted: #b4bfb1;
+  --site-panel: #151e16;
+  --site-raised: #202c21;
+  --site-line: #405340;
+  --site-accent: #c6f66b;
+  --site-accent-hover: #d9ff93;
+  --balance-gradient: radial-gradient(ellipse at 92% 8%, #507139 0, transparent 62%), linear-gradient(115deg, #19281b, #263c23);
+  --site-glow: radial-gradient(ellipse at 78% 30%, #1b301f 0, transparent 48%), var(--background);
+}
+
+html,
+body {
+  max-width: 100vw;
+  overflow-x: hidden;
+}
+
+body {
+  color: var(--foreground);
+  background: var(--background);
+  font-family: Arial, Helvetica, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+  padding: 0;
+  margin: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
