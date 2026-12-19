@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import { getSessionCookie } from "better-auth/cookies";
 
 export async function middleware(request) {
   const url = request.nextUrl;
@@ -18,7 +17,9 @@ export async function middleware(request) {
   }
 
   // Better Auth uses a secure cookie name on HTTPS deployments.
-  const sessionToken = getSessionCookie(request);
+  const sessionToken =
+    request.cookies.get("__Secure-better-auth.session_token")?.value ||
+    request.cookies.get("better-auth.session_token")?.value;
 
   if (!sessionToken) {
     const redirectUrl = new URL("/admin/sign-in", request.url);
