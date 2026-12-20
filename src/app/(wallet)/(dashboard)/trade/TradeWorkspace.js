@@ -454,7 +454,6 @@ export default function TradeWorkspace({ initialSymbol = "BTC", embedded = false
               <dt>Profit if won · {rate}%</dt><dd className={styles.up}>+{usd.format(expectedReturn)}</dd>
               <dt>Amount at risk</dt><dd className={styles.down}>−{usd.format(parsedAmount)}</dd>
             </dl>
-            <p className={styles.disclosure}>The price is for reference. An admin decides whether this trade wins or loses.</p>
             {!withinBalance && <p role="alert">Your balance changed. Check the trade amount.</p>}
             {!authorizing && walletError && <p role="alert" className={styles.down}>{walletError}</p>}
             {!authenticated && !walletError && !verification?.error && (
