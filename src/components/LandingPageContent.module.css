@@ -28,11 +28,9 @@
   letter-spacing: -.05em;
 }
 
-.headerLink, .description, .platform p {
+.description, .platform p {
   color: var(--site-muted);
 }
-
-.headerLink:hover { color: var(--site-accent); }
 
 .hero {
   display: grid;
@@ -101,7 +99,6 @@
 }
 
 @media (max-width: 520px) {
-  .headerLink { display: none; }
   .home { padding-inline: 14px; }
   .header { flex-wrap: wrap; gap: 6px; padding-block: 12px; }
   .brand { font-size: clamp(1rem, 5vw, 1.4rem); gap: 6px; letter-spacing: -.035em; }

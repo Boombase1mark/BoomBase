@@ -11,7 +11,6 @@ export default function LandingPageContent() {
     <main className={styles.home}>
       <header className={styles.header}>
         <BrandLink className={styles.brand} />
-        <a href="#platform" className={styles.headerLink}>Platform</a>
         <ConnectButton showBalance={false} chainStatus="icon" />
       </header>
 
@@ -24,7 +23,7 @@ export default function LandingPageContent() {
             portfolio from one place.
           </p>
           <div className={styles.action}>
-            <Link href="/market" className={styles.button}>
+            <Link href="/portfolio" className={styles.button}>
               Browse markets <span aria-hidden="true">↗</span>
             </Link>
           </div>
