@@ -23,17 +23,6 @@ const sortTrades = (list = []) => {
   });
 };
 
-const mergeTrades = (incoming = [], existing = []) => {
-  const normalizedIncoming = sortTrades(incoming);
-  const incomingMap = new Map(
-    normalizedIncoming.map((trade) => [trade.id, trade])
-  );
-  const optimisticCarry = existing.filter(
-    (trade) => trade.__optimistic && !incomingMap.has(trade.id)
-  );
-  return sortTrades([...normalizedIncoming, ...optimisticCarry]);
-};
-
 const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
 
 export default function TradePage() {
@@ -104,14 +93,10 @@ export default function TradePage() {
       }
 
       if (activeRes.ok && activeData?.success) {
-        setActiveTrades((prev) =>
-          mergeTrades(activeData.trades || [], prev)
-        );
+        setActiveTrades(sortTrades(activeData.trades || []));
       }
       if (historyRes.ok && historyData?.success) {
-        setCompletedTrades((prev) =>
-          mergeTrades(historyData.trades || [], prev)
-        );
+        setCompletedTrades(sortTrades(historyData.trades || []));
       }
     } catch (error) {
       console.error("Failed to fetch trades:", error);
@@ -203,23 +188,8 @@ export default function TradePage() {
     if (!authorized) return;
     setShowConfirmModal(false);
     setSubmitting(true);
-    const tempId = `temp-${Date.now()}`;
-    const optimisticTrade = {
-      id: tempId,
-      coin: symbol,
-      type: pendingDirection.toUpperCase(),
-      amount: parsedAmount,
-      timeframe: Number(timeframe),
-      status: "PENDING",
-      priceOpen: price ?? null,
-      priceOpenAt: new Date().toISOString(),
-      __optimistic: true,
-    };
-
-    setActiveTrades((prev) => [optimisticTrade, ...prev]);
-
     try {
-      const res = await fetch("/api/trades/create", {
+      const res = await fetch("/api/trades/create/", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -231,10 +201,7 @@ export default function TradePage() {
         }),
       });
       const data = await res.json();
-      if (!data.success) {
-        setActiveTrades((prev) =>
-          prev.filter((trade) => trade.id !== tempId)
-        );
+      if (!res.ok || !data.success) {
         alert(data.error || "Failed to create trade");
         return;
       }
@@ -245,22 +212,20 @@ export default function TradePage() {
         updates.postMessage("created");
         updates.close();
       } catch { /* Cross-device polling also covers browsers without BroadcastChannel. */ }
-      setActiveTrades((prev) => {
-        const withoutTemp = prev.filter((trade) => trade.id !== tempId);
-        return [newTrade, ...withoutTemp.filter(t => t.id !== newTrade.id)];
-      });
+      setActiveTrades((prev) => [newTrade, ...prev.filter(t => t.id !== newTrade.id)]);
       loadTrades();
       setAmountInput("");
     } catch (e) {
       console.error("Create trade failed:", e);
-      setActiveTrades((prev) =>
-        prev.filter((trade) => trade.id !== tempId)
-      );
-      alert("Trade failed. Please try again.");
+      void loadTrades();
+      alert("Could not confirm the order. Check Active trades before trying again.");
     } finally {
-      await refreshBalance();
-      setSubmitting(false);
-      setPendingDirection(null);
+      try {
+        await refreshBalance();
+      } finally {
+        setSubmitting(false);
+        setPendingDirection(null);
+      }
     }
   };
 

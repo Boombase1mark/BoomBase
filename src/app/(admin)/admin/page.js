@@ -102,8 +102,10 @@ export default function AdminPage() {
   }, [session]);
 
   const [syncError, setSyncError] = useState(false);
+  const [tradesLoaded, setTradesLoaded] = useState(false);
+  const [tradeRefresh, setTradeRefresh] = useState(0);
   useEffect(() => {
-    if (!session || isBusy || balanceSaving) return;
+    if (!session || actionLoading || balanceSaving) return;
     const controller = new AbortController();
     let timer, revision = "", running = false;
     async function update() {
@@ -111,8 +113,9 @@ export default function AdminPage() {
       running = true;
       clearTimeout(timer);
       try {
-        const res = await fetch("/api/admin/trades/?since=" + revision, {
-          signal: controller.signal, cache: "no-store", credentials: "include",
+        const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(15000)]);
+        const res = await fetch("/api/admin/trades/?since=" + encodeURIComponent(revision), {
+          signal, cache: "no-store", credentials: "include",
         });
         if (!res.ok) throw new Error("Admin refresh failed");
         if (res.status !== 204) {
@@ -121,6 +124,7 @@ export default function AdminPage() {
           revision = data.revision;
           setTrades(data.trades);
           setTradeStats(data.stats);
+          setTradesLoaded(true);
           setUsers(data.users);
           setStatistics(current => ({
             ...current, totalUsers: data.users.length,
@@ -145,7 +149,7 @@ export default function AdminPage() {
       channel?.close();
       document.removeEventListener("visibilitychange", update);
     };
-  }, [session, isBusy, balanceSaving]);
+  }, [session, actionLoading, balanceSaving, tradeRefresh]);
 
   const loadAdminData = async () => {
     try {
@@ -155,14 +159,12 @@ export default function AdminPage() {
         withdrawalsRes,
         depositAddressesRes,
         depositsRes,
-        tradesRes,
         transactionsRes,
       ] = await Promise.all([
         fetch("/api/users", { credentials: "include" }),
         fetch("/api/withdraw/requests", { credentials: "include" }),
         fetch("/api/deposit-addresses/", { credentials: "include" }),
         fetch("/api/deposits/", { credentials: "include" }),
-        fetch("/api/admin/trades", { credentials: "include" }),
         fetch("/api/transactions", { credentials: "include" }),
       ]);
 
@@ -170,23 +172,18 @@ export default function AdminPage() {
       const withdrawalsData = await withdrawalsRes.json();
       const depositAddressesData = await depositAddressesRes.json();
       const depositsData = await depositsRes.json();
-      const tradesData = await tradesRes.json();
       const transactionsData = await transactionsRes.json();
 
       const fetchedUsers = usersData.users || [];
       const fetchedWithdrawals = withdrawalsData.withdrawRequests || [];
       const fetchedDepositAddresses = depositAddressesData.addresses || [];
       const fetchedDeposits = depositsData.deposits || [];
-      const fetchedTrades = tradesData.trades || [];
-      const fetchedTradeStats = tradesData.stats || { total: 0, pending: 0, won: 0, lost: 0, closed: 0 };
       const fetchedTransactions = transactionsData.transactions || [];
 
       setUsers(fetchedUsers);
       setWithdrawals(fetchedWithdrawals);
       setDepositAddresses(fetchedDepositAddresses);
       setDeposits(fetchedDeposits);
-      setTrades(fetchedTrades);
-      setTradeStats(fetchedTradeStats);
 
       // Calculate statistics from user data, deposits, and withdrawals
       const totalCurrentBalanceUSD = fetchedUsers.reduce(
@@ -578,6 +575,7 @@ export default function AdminPage() {
   };
 
   const handleRefreshData = () => {
+    setTradeRefresh((value) => value + 1);
     setIsRefreshing(true);
     loadAdminData().finally(() => {
       setIsRefreshing(false);
@@ -921,7 +919,11 @@ export default function AdminPage() {
             </div>
 
             <div className={styles.tableContainer}>
-              {getFilteredTrades().length === 0 ? (
+              {!tradesLoaded ? (
+                <div className={styles.emptyState} role="status">
+                  <p>{syncError ? "Could not load trades. Retrying…" : "Loading trades…"}</p>
+                </div>
+              ) : getFilteredTrades().length === 0 ? (
                 <div className={styles.emptyState}>
                   
                   <h3>No Trades Found</h3>
