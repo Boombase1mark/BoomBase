@@ -8,7 +8,7 @@ import { useSIWE } from "./useSIWE";
 
 // Keep verification alive across page changes, including the landing page redirect.
 export function useWalletSession(address, registeredUser, autoVerify) {
-  const { signIn } = useSIWE();
+  const { signIn, prepareSignIn } = useSIWE();
   const walletId = accountForWallet(registeredUser, address)?.id;
   const attempted = useRef(null);
   const pending = useRef(null);
@@ -24,7 +24,7 @@ export function useWalletSession(address, registeredUser, autoVerify) {
   const { refetch, data, dataUpdatedAt, isSuccess } = session;
   const verified = session.isSuccess && !!walletId && walletId === session.data?.id;
 
-  const verifyWallet = useCallback(() => {
+  const verifyWallet = useCallback(({ challenge, sessionOnly = false } = {}) => {
     if (!address || !walletId) return Promise.resolve(false);
     if (pending.current?.address === address) return pending.current.promise;
     attempted.current = address;
@@ -33,11 +33,14 @@ export function useWalletSession(address, registeredUser, autoVerify) {
     const promise = (async () => {
       // Reuse a recent check for this address. The order endpoint always checks
       // the cookie and expected user ID again before debiting the account.
-      const current = isSuccess && Date.now() - dataUpdatedAt < 15000
-        ? data
-        : (await refetch({ cancelRefetch: false, throwOnError: true })).data;
-      if (current?.id === walletId) return true;
-      const result = await signIn();
+      if (!challenge) {
+        const current = isSuccess && Date.now() - dataUpdatedAt < 15000
+          ? data
+          : (await refetch({ cancelRefetch: false, throwOnError: true })).data;
+        if (current?.id === walletId) return true;
+        if (sessionOnly) return false;
+      }
+      const result = await signIn(challenge);
       if (!result.success) {
         setFailure({ address, message: result.error });
         return false;
@@ -77,7 +80,7 @@ export function useWalletSession(address, registeredUser, autoVerify) {
   }, [autoVerify, address, walletId, verified, session.isSuccess, session.isFetching, verifying, verifyWallet]);
 
   return {
-    session, verifyWallet, verifying,
+    session, verifyWallet, prepareSignIn, verifying,
     walletError: !verified && failure?.address === address ? failure?.message : null,
   };
 }

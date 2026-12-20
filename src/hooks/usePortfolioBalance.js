@@ -12,9 +12,9 @@ export function usePortfolioBalance({ loadTokens = false } = {}) {
   const walletAddress = isConnected ? address : undefined;
   const { backendUser, syncInProgress, refreshUserFromBackend, retryConnection, walletSession } = useUser();
   const cache = useQueryClient();
-  const { session, verifyWallet, verifying, walletError } = walletSession;
+  const { session, verifyWallet, prepareSignIn, verifying, walletError } = walletSession;
   const account = accountForWallet(backendUser, walletAddress);
-  const authenticated = account && session.data?.id === account.id ? account : null;
+  const authenticated = session.isSuccess && account && session.data?.id === account.id ? account : null;
   const tokenKey = ["wallet-tokens", walletAddress, chainId];
   const needsWallet = !!walletAddress && loadTokens;
   const tokens = useQuery({
@@ -64,7 +64,7 @@ export function usePortfolioBalance({ loadTokens = false } = {}) {
   return {
     ...resolveBalance(account, walletValue),
     walletAddress, account, authenticated,
-    verifyWallet, verifying, walletError,
+    verifyWallet, prepareSignIn, verifying, walletError,
     balances: tokens.data ?? {},
     setBalances: updater => cache.setQueryData(tokenKey, updater),
     lastPriceUpdate: prices.data?.timestamp,

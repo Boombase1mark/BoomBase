@@ -29,7 +29,7 @@ export default function TradePage() {
   const {
     walletAddress, account, available: availableBalance,
     portfolioValue, refreshBalance, loadingBalance, retryBalance,
-    verifyWallet, walletError,
+    authenticated, verifyWallet, prepareSignIn, walletError,
   } = usePortfolioBalance();
   const userId = account?.id;
   const [submitting, setSubmitting] = useState(false);
@@ -45,6 +45,8 @@ export default function TradePage() {
   const confirmation = useRef(null);
   const [authorizing, setAuthorizing] = useState(false);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
+  const [verification, setVerification] = useState(null);
+  const [verificationAttempt, setVerificationAttempt] = useState(0);
   const [pendingDirection, setPendingDirection] = useState(null);
   const [countdowns, setCountdowns] = useState({});
 
@@ -169,6 +171,17 @@ export default function TradePage() {
 
   useEffect(() => () => { confirmation.current = null; }, []);
 
+  useEffect(() => {
+    setVerification(null);
+    if (!showConfirmModal || authenticated || !userId) return;
+    let current = true;
+    prepareSignIn().then(
+      (challenge) => { if (current) setVerification({ challenge }); },
+      (error) => { if (current) setVerification({ error: error.message }); },
+    );
+    return () => { current = false; };
+  }, [showConfirmModal, authenticated?.id, userId, prepareSignIn, verificationAttempt]);
+
   const cancelReview = () => {
     confirmation.current = null;
     setAuthorizing(false);
@@ -178,13 +191,21 @@ export default function TradePage() {
   // Only an explicit confirmation can initiate the order request.
   const confirmTrade = async () => {
     if (!userId || !pendingDirection || !withinBalance || submitting || confirmation.current) return;
+    if (!authenticated && !verification?.challenge) return;
     const attempt = {};
     confirmation.current = attempt;
     setAuthorizing(true);
-    const authorized = await verifyWallet();
+    const verifyingWallet = !authenticated;
+    const authorized = await verifyWallet(verifyingWallet
+      ? { challenge: verification.challenge }
+      : { sessionOnly: true });
     if (confirmation.current !== attempt) return;
     confirmation.current = null;
     setAuthorizing(false);
+    if (verifyingWallet) {
+      if (!authorized) setVerificationAttempt(value => value + 1);
+      return;
+    }
     if (!authorized) return;
     setShowConfirmModal(false);
     setSubmitting(true);
@@ -386,12 +407,28 @@ export default function TradePage() {
             <p className={styles.disclosure}>The price is for reference. An admin decides whether this trade wins or loses.</p>
             {!withinBalance && <p role="alert">Your balance changed. Check the trade amount.</p>}
             {!authorizing && walletError && <p role="alert" className={styles.down}>{walletError}</p>}
+            {!authenticated && !walletError && !verification?.error && (
+              <p className={styles.disclosure} role="status">
+                {authorizing
+                  ? "Open your wallet and approve the sign-in request."
+                  : "Verify your wallet before confirming this order."}
+              </p>
+            )}
+            {!authenticated && verification?.error && (
+              <p role="alert" className={styles.down}>{verification.error}</p>
+            )}
             <div>
               <button autoFocus onClick={cancelReview}>Cancel</button>
               <button className={styles.buy} data-side={pendingDirection}
-                disabled={!withinBalance || submitting || authorizing}
-                aria-busy={authorizing} onClick={confirmTrade}>
-                {authorizing ? "Verifying…" : "Confirm " + pendingDirection.toUpperCase()}
+                disabled={!withinBalance || submitting || authorizing || (!authenticated && !verification)}
+                aria-busy={authorizing || (!authenticated && !verification)}
+                onClick={!authenticated && verification?.error
+                  ? () => setVerificationAttempt(value => value + 1)
+                  : confirmTrade}>
+                {authorizing ? "Verifying…"
+                  : authenticated ? "Confirm " + pendingDirection.toUpperCase()
+                  : verification?.error ? "Retry verification"
+                  : verification ? "Verify wallet" : "Preparing verification…"}
               </button>
             </div>
           </section>

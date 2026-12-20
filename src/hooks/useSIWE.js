@@ -32,12 +32,28 @@ function mapSiweConstructionError(err) {
 const requestTimeout = process.env.NODE_ENV === "development" ? 30000 : 15000;
 
 export function useSIWE() {
-  const { address, chainId } = useAccount();
+  const { address, chainId, connector } = useAccount();
   const { signMessageAsync } = useSignMessage();
   const [isAuthenticating, setIsAuthenticating] = useState(false);
   const [error, setError] = useState(null);
 
-  const signIn = useCallback(async () => {
+  const prepareSignIn = useCallback(async () => {
+    if (!address || !chainId || !connector) throw new Error("Wallet not connected");
+    const { data, error } = await authClient.siwe.nonce({
+      fetchOptions: { timeout: requestTimeout },
+    });
+    if (error || !data?.nonce) throw new Error("Could not prepare wallet verification. Please retry.");
+    const message = buildPreparedSiweMessage({
+      domain: window.location.hostname,
+      address: getAddress(address),
+      uri: window.location.origin,
+      chainId: Number(chainId),
+      nonce: data.nonce,
+    });
+    return { message, address, chainId, connector, preparedAt: Date.now() };
+  }, [address, chainId, connector]);
+
+  const signIn = useCallback(async (challenge) => {
     if (!address || !chainId) {
       setError("Wallet not connected");
       return { success: false, error: "Wallet not connected" };
@@ -51,6 +67,10 @@ export function useSIWE() {
         throw new Error("Authentication client not initialized");
       }
 
+      if (challenge && (challenge.address !== address || challenge.chainId !== chainId ||
+          challenge.connector !== connector || Date.now() - challenge.preparedAt > 120000)) {
+        throw new Error("Verification request expired or the wallet changed. Try Verify wallet again.");
+      }
       let checksumAddress;
       try {
         checksumAddress = getAddress(address);
@@ -69,28 +89,10 @@ export function useSIWE() {
         return { success: false, error: chainMessage };
       }
 
-      // Step 1: Get nonce from Better Auth
-      const { data: nonceData, error: nonceError } = await authClient.siwe.nonce({
-        fetchOptions: { timeout: requestTimeout },
-      });
-
-      if (nonceError || !nonceData?.nonce) {
-        throw new Error("Failed to get nonce. Please try again.");
-      }
-
-      // Step 2: Create SIWE message with minimal required fields
-      // Domain must match server config (hostname only, no port)
-      const domain = window.location.hostname;
-      const uri = window.location.origin;
       let preparedMessage;
       try {
-        preparedMessage = buildPreparedSiweMessage({
-          domain,
-          address: checksumAddress,
-          uri,
-          chainId: normalizedChainId,
-          nonce: nonceData.nonce,
-        });
+        // A prepared request lets the wallet open directly from the user's click.
+        preparedMessage = challenge ? challenge.message : (await prepareSignIn()).message;
       } catch (messageError) {
         const friendly = mapSiweConstructionError(messageError);
         if (friendly) {
@@ -107,9 +109,9 @@ export function useSIWE() {
       let signature;
       try {
         signature = await Promise.race([
-          signMessageAsync({ message: preparedMessage }),
+          signMessageAsync({ message: preparedMessage, account: checksumAddress, connector }),
           new Promise((_, reject) => {
-            timer = setTimeout(() => reject(new Error("Wallet request expired. Please retry.")), 90000);
+            timer = setTimeout(() => reject(new Error("Your wallet did not return a signature. Check for a pending request in your wallet, then try Verify wallet again.")), 90000);
           }),
         ]);
       } finally {
@@ -156,7 +158,7 @@ export function useSIWE() {
     } finally {
       setIsAuthenticating(false);
     }
-  }, [address, chainId, signMessageAsync]);
+  }, [address, chainId, connector, prepareSignIn, signMessageAsync]);
 
   const signOut = useCallback(async () => {
     try {
@@ -170,6 +172,7 @@ export function useSIWE() {
 
   return {
     signIn,
+    prepareSignIn,
     signOut,
     isAuthenticating,
     error,
