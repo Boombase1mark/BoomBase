@@ -1,6 +1,10 @@
 .heading,.title,.card dl div,.actions { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
 .heading { margin-bottom: 13px; }
 .heading h2 { color: var(--site-accent); }
+.views { display: flex; flex-wrap: wrap; gap: 8px 22px; border-bottom: 1px solid var(--site-line); }
+.views button { min-height: 44px; padding: 8px 2px; border-bottom: 3px solid transparent; color: var(--site-muted); font-weight: 650; }
+.views button[aria-pressed="true"] { border-color: var(--site-accent); color: var(--site-accent); }
+.plansView:not([hidden]) { display: grid; gap: clamp(16px, 2vw, 24px); }
 .grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; }
 .card { display: flex; flex-direction: column; gap: 12px; overflow-wrap: anywhere; }
 .title h3 { font-size: 1rem; letter-spacing: -.02em; }

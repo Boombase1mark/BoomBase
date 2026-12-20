@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { Fragment, useState, useEffect } from "react";
 import Link from "next/link";
 import { useUser } from "@/contexts/UserContext";
 import styles from "./market.module.css";
@@ -14,8 +14,9 @@ const sections = {
   Loser: "Largest market cap losses in 24h (USD)",
 };
 
-export default function MarketList({ limit, title, compact = false }) {
+export default function MarketList({ limit, title, compact = false, picker }) {
   const { userId } = useUser();
+  const pickerAssets = picker?.assets;
   const [cryptoData, setCryptoData] = useState([]);
   const [section, setSection] = useState("All");
   const [loadFailed, setLoadFailed] = useState(false);
@@ -43,9 +44,13 @@ export default function MarketList({ limit, title, compact = false }) {
       setIsLoading(true);
       setLoadFailed(false);
       try {
-        const response = await fetch(
-          `https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=${limit}&page=1&sparkline=true`
-        );
+        const url = new URL("https://api.coingecko.com/api/v3/coins/markets");
+        url.search = new URLSearchParams({
+          vs_currency: "usd", order: "market_cap_desc", per_page: String(limit),
+          page: "1", sparkline: "true",
+          ...(pickerAssets && { ids: pickerAssets.map(coin => coin.id).join(",") }),
+        });
+        const response = await fetch(url, pickerAssets ? { signal: AbortSignal.timeout(8000) } : undefined);
         if (!response.ok) throw new Error(`Market request failed (${response.status})`);
         const data = await response.json();
 
@@ -79,7 +84,7 @@ export default function MarketList({ limit, title, compact = false }) {
 
     fetchCryptoData();
     return () => { active = false; };
-  }, [refreshCount, limit]);
+  }, [refreshCount, limit, pickerAssets]);
 
   // Load wishlist from backend API
   useEffect(() => {
@@ -179,7 +184,8 @@ export default function MarketList({ limit, title, compact = false }) {
   };
 
   const term = query.trim().toLowerCase();
-  const matches = cryptoData.filter((coin) =>
+  const coins = cryptoData.length ? cryptoData : pickerAssets ?? [];
+  const matches = coins.filter((coin) =>
     (section !== "Favourites" || favourites.has(coin.id)) &&
     (coin.symbol + "/USD " + coin.name).toLowerCase().includes(term)
   );
@@ -243,8 +249,8 @@ export default function MarketList({ limit, title, compact = false }) {
 
   return (
     <>
-      <section className={styles.marketSection} aria-label={title}>
-        <div className={styles.marketHeader}>
+      <section className={picker ? styles.picker : styles.marketSection} aria-label={title}>
+        {!picker && <div className={styles.marketHeader}>
           <h2>{title}</h2>
           {compact ? (
             <Link className={styles.seeAll} href="/market/">
@@ -284,7 +290,7 @@ export default function MarketList({ limit, title, compact = false }) {
               )}
             </div>
           )}
-        </div>
+        </div>}
         {!compact && (
           <>
             <div className={styles.filters} role="group" aria-label="Crypto rankings">
@@ -303,9 +309,9 @@ export default function MarketList({ limit, title, compact = false }) {
           </>
         )}
 
-        {isLoading ? (
+        {isLoading && !picker ? (
           <div className={styles.loading}>Loading market data...</div>
-        ) : loadFailed ? (
+        ) : loadFailed && !picker ? (
           <div className={styles.loading} role="alert">Market data is temporarily unavailable.</div>
         ) : visibleCoins.length === 0 ? (
           <div className={styles.loading} role="status">{section === "Favourites" && !favourites.size
@@ -323,7 +329,8 @@ export default function MarketList({ limit, title, compact = false }) {
             </thead>
             <tbody>
               {visibleCoins.map((coin) => (
-                <tr key={coin.id}>
+                <Fragment key={coin.id}>
+                <tr>
                   <td>
                     <div className={styles.asset}>
                       {!compact && (
@@ -333,11 +340,19 @@ export default function MarketList({ limit, title, compact = false }) {
                         </button>
                       )}
                       <img src={coin.image} alt="" width="30" height="30" />
-                      <Link prefetch={false} href={"/trade?symbol=" + encodeURIComponent(coin.symbol)}
+                      {picker ? (
+                        <button type="button" className={styles.assetAction}
+                          aria-label={"Show chart for " + coin.name}
+                          aria-expanded={picker.expandedSymbol === coin.symbol}
+                          disabled={picker.disabled} onClick={() => picker.onSelect(coin.symbol)}>
+                          <strong>{coin.symbol}</strong><span>/USD</span>
+                          <small>Vol {formatVolume(coin.volume)}</small>
+                        </button>
+                      ) : <Link prefetch={false} href={"/trade?symbol=" + encodeURIComponent(coin.symbol)}
                         aria-label={(userId ? "Trade " : "View chart for ") + coin.name}>
                         <strong>{coin.symbol}</strong><span>/USD</span>
                         <small>Vol {formatVolume(coin.volume)}</small>
-                      </Link>
+                      </Link>}
                     </div>
                   </td>
                   <td><Trend prices={coin.sparkline} /></td>
@@ -350,11 +365,15 @@ export default function MarketList({ limit, title, compact = false }) {
                     )}
                   </td>
                   <td>
-                    <span className={styles.badge} data-sign={Math.sign(coin.priceChange)}>
+                    <span className={styles.badge} data-sign={Math.sign(coin.priceChange ?? 0)}>
                       {formatPriceChange(coin.priceChange)}
                     </span>
                   </td>
                 </tr>
+                {picker?.expandedSymbol === coin.symbol && (
+                  <tr className={styles.expandedChart}><td colSpan={4}>{picker.chart}</td></tr>
+                )}
+                </Fragment>
               ))}
             </tbody>
           </table>
@@ -502,7 +521,7 @@ export default function MarketList({ limit, title, compact = false }) {
   );
 }
 
-function Trend({ prices }) {
+function Trend({ prices = [] }) {
   const values = prices.filter(Number.isFinite);
   if (values.length < 2) return "—";
   const min = Math.min(...values);

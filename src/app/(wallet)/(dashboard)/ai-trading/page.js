@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { usePortfolioBalance } from "@/hooks/usePortfolioBalance";
 import { AccountBanner } from "../AccountBanner";
+import TradeWorkspace from "../trade/TradeWorkspace";
 import ui from "../account.module.css";
 import styles from "./ai-trading.module.css";
 
@@ -42,11 +43,13 @@ async function loadExamples({ signal }) {
 
 export default function AITradingPage() {
   const balance = usePortfolioBalance();
+  const [view, setView] = useState("options");
   const [customPlans, setCustomPlans] = useState([]);
   const manager = useRef(null);
   const create = useRef(null);
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["ai-examples"], queryFn: loadExamples, refetchInterval: 30000, retry: 1,
+    enabled: view === "plans",
   });
 
   function addPlan(event) {
@@ -64,50 +67,57 @@ export default function AITradingPage() {
 
   return (
     <main className={ui.page}>
-      <AccountBanner title="AI Trading" description="Compare plans and explore market scenarios." balance={balance} />
-      <section aria-labelledby="plans">
-        <div className={styles.heading}>
-          <h2 id="plans">Trading plans</h2>
-          {balance.walletAddress && <button className={ui.secondary} onClick={() => create.current.showModal()}>+ Create Strategy</button>}
-        </div>
-        <div className={styles.grid}>
-          {[...plans, ...customPlans].map((plan, index) => (
-            <article key={index} className={ui.panel + " " + styles.card}>
-              <div className={styles.title}>
-                <h3>{plan.name}</h3>
-                <span className={styles.risk} data-risk={plan.risk}>{plan.risk} risk</span>
-              </div>
-              <p className={ui.muted}>{plan.description}</p>
-              <dl>
-                <div><dt>Target return</dt><dd>{plan.target}</dd></div>
-                <div><dt>Investment</dt><dd>{plan.amount ? usd(plan.amount, 2) : usd(plan.min) + " – " + usd(plan.max)}</dd></div>
-              </dl>
-              <button className={ui.primary} aria-haspopup="dialog" onClick={() => manager.current.showModal()}>Activate</button>
-            </article>
-          ))}
-        </div>
-        <p className={ui.muted + " " + styles.note}>Returns are illustrative. Activation requires manager approval.</p>
-      </section>
-      <section className={ui.panel} aria-labelledby="forecasts">
-        <div className={styles.heading}>
-          <h2 id="forecasts">AI Market Predictions</h2>
-          <span className={styles.tag}>Simulation · 24h</span>
-        </div>
-        <div className={styles.table}>
-          <div className={styles.row}><span>Asset</span><span>Price</span><span>Target</span><span>Confidence</span><span /></div>
-          {(data ?? examples).map(item => (
-            <Link className={styles.row} key={item.symbol} href={"/trade/?symbol=" + item.symbol} aria-label={"Trade " + item.symbol}>
-              <strong>{item.symbol}<small>{item.name}</small></strong>
-              <span>{item.price ? usd(item.price, 2) : "—"}</span>
-              <span className={item.up ? styles.up : styles.down}>{item.target ? (item.up ? "↗ " : "↘ ") + usd(item.target, 2) : "—"}</span>
-              <span>{item.confidence}%</span><b><span>Trade </span>›</b>
-            </Link>
-          ))}
-        </div>
-        <p className={ui.muted + " " + styles.note}>
-          {isLoading ? "Loading prices…" : isError ? <button className={styles.retry} onClick={() => refetch()}>Prices unavailable · Retry</button>
-            : "Prices in USDT. Targets and confidence scores are simulated."}
-        </p>
+      <AccountBanner title="AI Trading" description="Explore trading plans and trade options." balance={balance} />
+      <nav className={styles.views} aria-label="Trading views">
+        <button type="button" aria-pressed={view === "options"} onClick={() => setView("options")}>Trade Options</button>
+        <button type="button" aria-pressed={view === "plans"} onClick={() => setView("plans")}>Trading Plans</button>
+      </nav>
+      {view === "options" && <TradeWorkspace embedded />}
+      <section className={styles.plansView} hidden={view !== "plans"} aria-label="Trading plans and predictions">
+        <section aria-labelledby="plans">
+          <div className={styles.heading}>
+            <h2 id="plans">Trading plans</h2>
+            {balance.walletAddress && <button className={ui.secondary} onClick={() => create.current.showModal()}>+ Create Strategy</button>}
+          </div>
+          <div className={styles.grid}>
+            {[...plans, ...customPlans].map((plan, index) => (
+              <article key={index} className={ui.panel + " " + styles.card}>
+                <div className={styles.title}>
+                  <h3>{plan.name}</h3>
+                  <span className={styles.risk} data-risk={plan.risk}>{plan.risk} risk</span>
+                </div>
+                <p className={ui.muted}>{plan.description}</p>
+                <dl>
+                  <div><dt>Target return</dt><dd>{plan.target}</dd></div>
+                  <div><dt>Investment</dt><dd>{plan.amount ? usd(plan.amount, 2) : usd(plan.min) + " – " + usd(plan.max)}</dd></div>
+                </dl>
+                <button className={ui.primary} aria-haspopup="dialog" onClick={() => manager.current.showModal()}>Activate</button>
+              </article>
+            ))}
+          </div>
+          <p className={ui.muted + " " + styles.note}>Returns are illustrative. Activation requires manager approval.</p>
+        </section>
+        <section className={ui.panel} aria-labelledby="forecasts">
+          <div className={styles.heading}>
+            <h2 id="forecasts">AI Market Predictions</h2>
+            <span className={styles.tag}>Simulation · 24h</span>
+          </div>
+          <div className={styles.table}>
+            <div className={styles.row}><span>Asset</span><span>Price</span><span>Target</span><span>Confidence</span><span /></div>
+            {(data ?? examples).map(item => (
+              <Link className={styles.row} key={item.symbol} href={"/trade/?symbol=" + item.symbol} aria-label={"Trade " + item.symbol}>
+                <strong>{item.symbol}<small>{item.name}</small></strong>
+                <span>{item.price ? usd(item.price, 2) : "—"}</span>
+                <span className={item.up ? styles.up : styles.down}>{item.target ? (item.up ? "↗ " : "↘ ") + usd(item.target, 2) : "—"}</span>
+                <span>{item.confidence}%</span><b><span>Trade </span>›</b>
+              </Link>
+            ))}
+          </div>
+          <p className={ui.muted + " " + styles.note}>
+            {isLoading ? "Loading prices…" : isError ? <button className={styles.retry} onClick={() => refetch()}>Prices unavailable · Retry</button>
+              : "Prices in USDT. Targets and confidence scores are simulated."}
+          </p>
+        </section>
       </section>
       <dialog className={styles.dialog} aria-labelledby="manager-message" ref={manager}>
         <form method="dialog">
